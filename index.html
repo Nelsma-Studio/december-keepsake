@@ -31,7 +31,7 @@ body:before{opacity:.11}
 const fragment=location.hash.slice(1),form=document.querySelector('form'),field=document.querySelector('input'),button=document.querySelector('button'),notice=document.querySelector('#feedback'),enc=new TextEncoder();
 if(!/^[\w-]{32}$/.test(fragment)){form.hidden=true;notice.textContent='Scan the code on your card or open the full link to get in.';return}
 if(!crypto.subtle||!window.DecompressionStream){form.hidden=true;notice.textContent='Open your link in a recent version of Safari, Edge or Chrome.';return}
-const bytes=async file=>{const response=await fetch(file,{credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('Network');return new Uint8Array(await response.arrayBuffer())};
+const bytes=async file=>{const response=await fetch(file+'?v=dec24take2',{credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('Network');return new Uint8Array(await response.arrayBuffer())};
 const open=(key,name,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:enc.encode(name)},key,b.subarray(12));
 let packet;
 form.addEventListener('submit',async e=>{
@@ -51,7 +51,7 @@ form.addEventListener('submit',async e=>{
    try{
     const parts=await Promise.all([2,3,4,5,6].map(async n=>{const file='0'+n+'.bin',part=await open(key,file,await bytes(file));play.textContent='Loading film · '+(++done*20)+'%';return part}));
     film.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
-    play.innerHTML='<span class="playicon" aria-hidden="true"></span>Play film <small>3:14</small>';play.onclick=normal;
+    play.innerHTML='<span class="playicon" aria-hidden="true"></span>Play film <small>2:15</small>';play.onclick=normal;
    }catch{play.textContent='Retry film download';play.onclick=loadFilm}
    play.disabled=false;
   }
