@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="theme-color" content="#102921"><link rel="icon" href="star.svg"><title>A Christmas gift</title>
+<style>
+@font-face{font-family:Book;src:url(book.woff2)}@font-face{font-family:Script;src:url(script.woff2)}
+*{box-sizing:border-box}body{margin:0;color:#f6efdf;font-family:Book,Georgia,serif;background:#102921 radial-gradient(ellipse at 47% 42%,#224337,#102b24 56%,#091e19);min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:40px 25px;position:relative}
+body:before,body:after{content:"";position:absolute;pointer-events:none;inset:0}body:before{background:url(paper.webp);mix-blend-mode:soft-light;opacity:.24}body:after{inset:clamp(12px,2vw,28px);border:1px solid #bf9c6577;outline:1px solid #bf9c6538;outline-offset:-5px}
+.defs{position:absolute;width:0;height:0}main{text-align:center;width:min(100%,450px);position:relative;z-index:1}.stamp{color:#e1bf88;font:11px/1.4 Arial,sans-serif;letter-spacing:.29em;text-transform:uppercase;margin:0 0 clamp(1rem,5vh,3.5rem)}
+svg{width:132px;height:68px;color:#e1bf88}h1{font-size:clamp(32px,6vw,46px);font-weight:400;margin:.2em 0 28px;line-height:1}em{display:block;font:clamp(68px,15vw,96px)/1.17 Script,cursive}
+form{max-width:296px;margin:auto}label{display:block;font-size:20px;margin-bottom:9px}
+input,button{font:20px Book,Georgia,serif;color:inherit;display:block;width:100%;border:1px solid #c4ab7a;background:#0c221d77;border-radius:3px;height:50px;padding:0 15px;text-align:center}
+input{font-family:system-ui,sans-serif;font-size:17px;letter-spacing:.12em}button{background:#f6efdf;color:#102921;cursor:pointer;margin-top:12px;font-weight:600}button:hover{background:#ead2a9}button:disabled{opacity:.8;cursor:progress}
+:focus-visible{outline:2px solid #e1bf88;outline-offset:4px}#feedback{font:14px/1.45 system-ui,sans-serif;color:#f1d39f;min-height:42px;margin:15px auto 0;max-width:310px}
+@media(max-height:650px){.stamp{margin-bottom:6px}em{font-size:62px}h1{margin-bottom:14px}svg{height:48px}}
+body:before{opacity:.11}
+</style></head>
+<body><svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="spark" viewBox="0 0 36 44"><path fill="currentColor" d="M18 0C19 19 20 20 36 22C20 24 19 25 18 44C17 25 16 24 0 22C16 20 17 19 18 0"/></symbol>
+<symbol id="bridge" viewBox="0 0 184 94"><g fill="none" stroke="currentColor" stroke-width="1.25"><path d="M9 45h166M9 49h166M12 39h160M10 52q26-1 28 15h4q3-16 50-16t50 16h4q2-16 28-15M47 67q6-13 45-13t45 13M22 70h140M45 74h27m7 0h54M63 78h37m7 0h17M80 82h22"/><path stroke-dasharray="1 5" stroke-width="5.5" d="M15 42h155"/></g><use href="#spark" x="86" y="10" width="12" height="20"/></symbol>
+<symbol id="mail" viewBox="0 0 32 24"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2" width="29" height="20" rx="1"/><path d="m2 3 14 11L30 3M2 21l10-10m8 0 10 10"/></g></symbol></defs></svg>
+<main><p class="stamp">December &nbsp; ✦ &nbsp; 2026</p>
+<svg aria-hidden="true"><use href="#bridge"/></svg>
+<h1>A Christmas gift<em>for you</em></h1>
+<form autocomplete="off"><label for="word">Enter the password</label><input type="password" id="word" required maxlength="128" autocapitalize="none" spellcheck="false" autocomplete="off" aria-describedby="feedback"><button type="submit">Unlock</button></form>
+<p id="feedback" role="status" aria-live="polite"></p><noscript>Turn on JavaScript to open your gift.</noscript>
+</main>
+<script>
+(()=>{
+const fragment=location.hash.slice(1),form=document.querySelector('form'),field=document.querySelector('input'),button=document.querySelector('button'),notice=document.querySelector('#feedback'),enc=new TextEncoder();
+if(!/^[\w-]{32}$/.test(fragment)){form.hidden=true;notice.textContent='Scan the code on your card or open the full link to get in.';return}
+if(!crypto.subtle||!window.DecompressionStream){form.hidden=true;notice.textContent='Open your link in a recent version of Safari, Edge or Chrome.';return}
+const bytes=async file=>{const response=await fetch(file,{credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('Network');return new Uint8Array(await response.arrayBuffer())};
+const open=(key,name,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:enc.encode(name)},key,b.subarray(12));
+let packet;
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(button.disabled)return;
+ button.disabled=true;notice.textContent='Opening your gift…';
+ try{
+  const base=await crypto.subtle.importKey('raw',enc.encode(fragment+'\n'+field.value),'PBKDF2',false,['deriveKey']);
+  field.value='';
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(atob('VbEas6LN5GgX4lN6gy4MR1+mHfNBAtvx'),c=>c.charCodeAt(0)),iterations:1000000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  packet??=await bytes('01.bin');
+  const compressed=await open(key,'01.bin',packet);
+  const html=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  document.open();document.write(html);document.close();
+  const film=document.querySelector('#film'),play=document.querySelector('#play'),normal=play.onclick;
+  async function loadFilm(){
+   play.disabled=true;play.textContent='Loading film…';let done=0;
+   try{
+    const parts=await Promise.all([2,3,4,5,6].map(async n=>{const file='0'+n+'.bin',part=await open(key,file,await bytes(file));play.textContent='Loading film · '+(++done*20)+'%';return part}));
+    film.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
+    play.innerHTML='<span class="playicon" aria-hidden="true"></span>Play film <small>3:14</small>';play.onclick=normal;
+   }catch{play.textContent='Retry film download';play.onclick=loadFilm}
+   play.disabled=false;
+  }
+  loadFilm();
+ }catch(err){notice.textContent=err.name==='OperationError'?'That didn’t open it. Check the capital letters and try again.':'Couldn’t load the gift. Check your connection and try again.';button.disabled=false;field.focus()}
+});
+})();
+</script></body></html>
